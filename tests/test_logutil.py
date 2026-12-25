@@ -29,6 +29,18 @@ def test_text_ohne_zugangsdaten_bleibt_unveraendert(text):
     assert mask_credentials(text) == text
 
 
+@pytest.mark.parametrize("url, erwartet", [
+    ('rtmp://admin:p@ss:w0rd@cam:1935/live?channel=0', 'rtmp://***@cam:1935/live?channel=0'),
+    ('rtmp://admin:ab/cd@cam:1935/live', 'rtmp://***@cam:1935/live'),
+    ('rtmp://admin:a?b#c@cam/live', 'rtmp://***@cam/live'),
+    ('rtmp://cam/live?user=admin&password=p@ss/w0rd&stream=0', 'rtmp://cam/live?user=***&password=***&stream=0'),
+    ('rtmp://admin:p@ss@cam/live?password=x@y', 'rtmp://***@cam/live?password=***'),
+])
+def test_sonderzeichen_im_passwort(url, erwartet):
+    assert mask_credentials(url) == erwartet
+    assert mask_credentials(f"Fehler: '{url}' nicht erreichbar") == f"Fehler: '{erwartet}' nicht erreichbar"
+
+
 def test_gross_und_kleinschreibung_der_parameter():
     assert mask_credentials('x://h/p?PASSWORD=abc&Token=def') == 'x://h/p?PASSWORD=***&Token=***'
 
